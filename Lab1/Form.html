@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm Form</title>
+<style>
+    body {
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #fce4ea; /* Light pink outer background */
+        font-family: Arial, sans-serif;
+    }
+
+    .yellow-border {
+        background-color: #fff900; /* Yellow */
+        padding: 30px;
+        border: 8px solid black;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .main-container {
+        display: flex;
+        border: 8px solid black;
+        width: 600px;
+        height: 350px;
+    }
+
+    /* Left Section */
+    .left-section {
+        background-color: #fde2ea; /* Lighter pink inside */
+        width: 35%;
+        border-right: 8px solid black;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    .start-circle {
+        width: 80px;
+        height: 80px;
+        border: 6px solid black;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 50px;
+    }
+
+    .results-text {
+        font-size: 24px;
+        font-weight: normal;
+        color: #333;
+    }
+
+    /* Right Section */
+    .right-section {
+        background-color: #fcb5cd; /* Darker pink inside */
+        width: 65%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-left: 20px;
+        padding-right: 40px;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .input-label {
+        font-size: 24px;
+        font-weight: normal;
+        margin-bottom: 5px;
+        padding-left: 10px;
+        color: #333;
+    }
+
+    .input-line {
+        height: 6px;
+        background-color: black;
+        width: 100%;
+        margin-left: -20px;
+    }
+</style>
+</head>
+<body>
+
+<div class="yellow-border">
+    <div class="main-container">
+        
+        <!-- Left Panel -->
+        <div class="left-section">
+            <div class="start-circle">Start</div>
+            <div class="results-text">Results</div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-section">
+            <div class="input-group">
+                <div class="input-label">Algorithm</div>
+                <div class="input-line" style="width: 110%;"></div>
+            </div>
+            <div class="input-group">
+                <div class="input-label">Epoches</div>
+                <div class="input-line" style="width: 105%;"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

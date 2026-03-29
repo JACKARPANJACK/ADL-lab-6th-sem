@@ -1,0 +1,97 @@
+import os
+import numpy as np
+import pandas as pd
+
+def load_data(file_path):
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(f"The file {file_path} does not exist.")
+    
+    data = pd.read_csv(file_path)
+    return data 
+
+def save_data(data, file_path):             
+    data.to_csv(file_path, index=False) 
+
+def process_data(df: pd.DataFrame) -> pd.DataFrame:
+    # Separate numeric and categorical columns
+    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+    categorical_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
+
+    # 1) Handle missing values
+    # Numeric: fill with mean
+    if numeric_cols:
+        numeric_means = df[numeric_cols].mean()
+        df[numeric_cols] = df[numeric_cols].fillna(numeric_means)
+
+    # Categorical: fill with mode (most frequent). If multiple modes, take first.
+    for col in categorical_cols:
+        if df[col].isna().any():
+            mode_values = df[col].mode(dropna=True)
+            if len(mode_values) > 0:
+                df[col] = df[col].fillna(mode_values.iloc[0])
+            else:
+
+                # If no mode (e.g., all NaN), fill with placeholder
+                df[col] = df[col].fillna("Unknown")
+
+    # 2) Encode categorical values using one-hot encoding
+    if categorical_cols:
+        df = pd.get_dummies(df, columns=categorical_cols, drop_first=True)
+
+    # 3) Normalize numerical features using z-score (mean=0, std=1)
+    # Recompute numeric columns after encoding (some may have been removed)
+    numeric_cols_processed = df.select_dtypes(include=[np.number]).columns.tolist()
+    if numeric_cols_processed:
+        means = df[numeric_cols_processed].mean()
+        stds = df[numeric_cols_processed].std(ddof=0)  # population std to avoid NaNs on single value columns
+        # Avoid division by zero: replace 0 std with 1
+        stds_replaced = stds.replace(0, 1)
+        df[numeric_cols_processed] = (df[numeric_cols_processed] - means) / stds_replaced
+
+    return df
+
+
+def main():
+    # Choose an existing dataset from the workspace
+    # Prefer Spotify dataset if available; fall back to track_data_final.csv
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    dataset_candidates = [
+        os.path.join(base_dir, "Reference dataset", "spotify_data clean.csv"),
+        os.path.join(base_dir, "Reference dataset", "track_data_final.csv"),
+    ]
+
+    input_path = None
+    for candidate in dataset_candidates:
+        if os.path.exists(candidate):
+            input_path = candidate
+            break
+
+    if input_path is None:
+        raise FileNotFoundError(
+            "No dataset found. Place a CSV in 'Reference dataset/' named 'spotify_data clean.csv' or 'track_data_final.csv'."
+        )
+
+    print(f"Loading dataset from: {input_path}")
+    df = load_data(input_path)
+
+    # Show quick overview before processing
+    print("\nInitial shape:", df.shape)
+    print("Initial missing values per column (top 10):")
+    print(df.isna().sum().sort_values(ascending=False).head(10))
+
+    processed_df = process_data(df.copy())
+
+    print("\nProcessed shape:", processed_df.shape)
+    print("Sample of processed data:")
+    print(processed_df.head(5))
+
+    # Save processed output next to source
+    output_path = os.path.join(base_dir, "Reference dataset", "processed_output.csv")
+    save_data(processed_df, output_path)
+    print(f"\nProcessed dataset saved to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
+
+
